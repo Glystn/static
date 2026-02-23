@@ -3,8 +3,200 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Glystn</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: #ffffff;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 800px;
+        padding: 2rem;
+        text-align: center;
+      }
+
+      .logo {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 3rem;
+        background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .prompt-box {
+        position: relative;
+        width: 100%;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 16px;
+        padding: 1.5rem;
+        backdrop-filter: blur(10px);
+        transition: all 0.3s ease;
+      }
+
+      .prompt-box:hover {
+        border-color: rgba(102, 126, 234, 0.5);
+        box-shadow: 0 0 30px rgba(102, 126, 234, 0.2);
+      }
+
+      .prompt-box:focus-within {
+        border-color: rgba(102, 126, 234, 0.8);
+        box-shadow: 0 0 40px rgba(102, 126, 234, 0.3);
+      }
+
+      .prompt-input {
+        width: 100%;
+        background: transparent;
+        border: none;
+        outline: none;
+        font-size: 1.1rem;
+        color: #ffffff;
+        resize: none;
+        min-height: 60px;
+        line-height: 1.6;
+      }
+
+      .prompt-input::placeholder {
+        color: rgba(255, 255, 255, 0.5);
+        font-style: italic;
+        transition: opacity 0.5s ease;
+      }
+
+      .prompt-placeholder {
+        position: absolute;
+        top: 1.5rem;
+        left: 1.5rem;
+        right: 1.5rem;
+        font-size: 1.1rem;
+        color: rgba(255, 255, 255, 0.5);
+        font-style: italic;
+        line-height: 1.6;
+        pointer-events: none;
+        opacity: 1;
+        transition: opacity 0.5s ease;
+      }
+
+      .prompt-placeholder.fade-out {
+        opacity: 0;
+      }
+
+      .prompt-placeholder.hidden {
+        display: none;
+      }
+
+      .submit-btn {
+        margin-top: 1rem;
+        padding: 0.75rem 2rem;
+        background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        border-radius: 8px;
+        color: #ffffff;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+      }
+    </style>
   </head>
   <body>
-    <div>Example page</div>
+    <div class="container">
+      <div class="logo">Glystn</div>
+      <div class="prompt-box">
+        <div class="prompt-placeholder" id="rotating-placeholder"></div>
+        <textarea
+          class="prompt-input"
+          id="prompt-input"
+          rows="3"
+        ></textarea>
+      </div>
+      <button class="submit-btn">Submit</button>
+    </div>
+
+    <script>
+      const prompts = [
+        "Explore social trends in movie promotions",
+        "Analyze current perception of Hear.com for both hearing aid users (65+) and their caregivers (35-55).",
+        "Identify whitespace in the QSR pizza category, focusing on Dominos, Little Caesars, and Papa Johns.",
+        "Find 20 country music creators/influencers engaging 44-year-old males who like beer in Midwest states (Ohio, Kansas, Nebraska, Iowa, Wisconsin, Arkansas, Dakotas, Illinois, Missouri).",
+        "Analyze Invisalign sentiment on Instagram and TikTok. Identify content trends and organic messaging themes, excluding paid collaborations.",
+        "Vet these 3 influencers for campaign fit and brand safety: @kristinaturnure, @justinahchow, @itsjustkelli",
+        "Find social signals for cognitive performance trend: everyday foods/beverages that support mental clarity, focus, and reduce brain fog throughout the day.",
+        "Analyze attainable luxury for creative people who value exceptional design (flea market shoppers). Identify 5 brand opportunity areas.",
+        "What outdoor activities are trending where people actively support water ecology and conservation efforts?",
+        "Deep dive Neutrogena's social approach: creator mix, paid vs organic content, and commerce integration."
+      ];
+
+      const placeholder = document.getElementById("rotating-placeholder");
+      const input = document.getElementById("prompt-input");
+      let currentIndex = Math.floor(Math.random() * prompts.length);
+      let rotationInterval;
+
+      function updatePlaceholder() {
+        placeholder.classList.add("fade-out");
+
+        setTimeout(() => {
+          placeholder.textContent = prompts[currentIndex];
+          placeholder.classList.remove("fade-out");
+          currentIndex = (currentIndex + 1) % prompts.length;
+        }, 500);
+      }
+
+      function startRotation() {
+        placeholder.textContent = prompts[currentIndex];
+        currentIndex = (currentIndex + 1) % prompts.length;
+        rotationInterval = setInterval(updatePlaceholder, 5000);
+      }
+
+      function stopRotation() {
+        clearInterval(rotationInterval);
+      }
+
+      input.addEventListener("focus", () => {
+        if (input.value === "") {
+          placeholder.classList.add("hidden");
+        }
+      });
+
+      input.addEventListener("blur", () => {
+        if (input.value === "") {
+          placeholder.classList.remove("hidden");
+        }
+      });
+
+      input.addEventListener("input", () => {
+        if (input.value !== "") {
+          placeholder.classList.add("hidden");
+          stopRotation();
+        } else {
+          placeholder.classList.remove("hidden");
+          startRotation();
+        }
+      });
+
+      startRotation();
+    </script>
   </body>
 </html>
